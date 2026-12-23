@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADCUlEQVR4Xu3dvUtVcRzH8Qy7BbpkEJVCGfQ0ZC1KSlt71BBB0R7NbQ0tDf0L7dHW0mBQbg1Gd+mBAom0IBqiAulG2AOEBAblxfu53N/pqq/XJqjnePnx/p7jPf7sebLnyAZYzkYvC81YHFgc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcr35l3SdkbnHv8/p6fDRrju51cxYwVghpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHuZ5y/8Zr6blfSiv0ZLWxgrFCruBYqYy/WynEWMFYIaccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUg6bWwg7Gq8WmHdv7j432T4z1TYzVBncue9ovT577+uxFl/xEFkdZvQNb+8dH+8YX18Tm4d1lD9ZpFkdZe2/e2HJof9ljFOOaA3cr5IyVP7adPzN47crSxz8/N56PHM9f0rXD4qjO9/cfvkzXG9P1xsP6gXu3e2q16o7dFoujrB8fP81P3l9cENP1hVdzZQ/WaRZHWbMXLpY9QEnuVnC3Qk45UA5yyoFykFMOlINcwW2f7CZYGbsJUjXXHDRVcKxUppXdBGtDuw4+mOz4Kc3fnXpz6XIb3/bwzKNl35XtqmdIlYOm1su7st/evlvxqs3DPn9RDvyeg5xyoBzklIN1f7fyvwxdvzpw9nTrR99359a/n7ww+3rmxKnWv0mnKAeuOcgpB8pBTjloar28K0sblAPXHOSUA+UgpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SBX8AFjuwlWZsV9adpjrGCskCs4VirTym6CtMFYwVghpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHubXwgDGFGCsYK+SUA+UgpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnK/APt7ayibU9bfAAAAAElFTkSuQmCC">
 <title>スタッフ件数表</title>
+<meta name="claude:search" content="店頭スタッフの1日の獲得件数を、紙の件数表のような罫線の表に＋／−ボタンで入力する業務ツール。日別・当月・全店の集計、行動管理表、当日目標、締め機能があり、Excelに出力してメールに添付できる。件数管理表、実績表、デジタル件数表とも。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +113,9 @@ tfoot td{height:46px;text-align:center;font-size:18px}
 .seg button+button{border-left:1px solid var(--line2)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body:not([data-v=day]) .donly{display:none!important}
-body:not([data-v=day]):not([data-v=today]):not([data-v=aday]) .dtonly{display:none!important}
+body:not([data-v=day]):not([data-v=today]):not([data-v=aday]):not([data-v=act]) .dtonly{display:none!important}
+body:not([data-v=day]):not([data-v=act]) .daonly{display:none!important}
+body[data-v=act] .monly,body[data-v=act] .xonly{display:none!important}
 body[data-v=day] .monly,body[data-v=today] .monly,body[data-v=aday] .monly{display:none!important}
 body[data-v=amon] .mkonly,body[data-v=pmon] .mkonly,body[data-v=aday] .sfld,body[data-v=amon] .sfld{display:none!important}
 .mlab{font-size:18px;font-weight:900;min-width:6.5em;text-align:center;font-variant-numeric:tabular-nums}
@@ -265,6 +268,24 @@ body.locked #tbl tbody td.c{background-image:repeating-linear-gradient(135deg,tr
 .goal.done b{color:var(--ok)}
 .goal.done .gb u{background:var(--ok)}
 .goal.done .gl::after{content:" ✓";color:var(--ok)}
+#atbl .c2{border-right:2px solid var(--ink);color:var(--pen);font-size:18px;font-weight:900}
+#atbl th.c2{color:var(--mute);font-size:12px;font-weight:700}
+#atbl .anm{font-weight:700;font-size:16px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#atbl .nm button.blank{color:var(--mute);font-weight:400}
+#atbl .nm button.blank::after{content:"タップして項目名を入力";display:block;font-size:10.5px;margin-top:4px}
+#atbl td.off{background:var(--tintA)}
+#atbl .grp{background:var(--ink);color:var(--bg)}
+.aempty{padding:40px 20px;color:var(--mute);font-size:16px;line-height:1.8}
+.aempty b{color:var(--ink)}
+body.locked #atbl .cell button,body.locked #atbl b.num,body.locked #atbl .nm button{pointer-events:none}
+body.locked #atbl .cell button{opacity:.25}
+.imps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px;color:var(--mute)}
+.imps b{font-size:20px;color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
+.impl{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.impl table{width:100%;border-collapse:collapse}
+.impl th,.impl td{position:static;border:0;border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:14px;background:transparent}
+.impl th{font-size:12px;color:var(--mute)}
+.impl .new{color:var(--ok);font-weight:700}.impl .ng{color:var(--pen);font-weight:700}
 .msteps{margin:0 0 14px;padding-left:1.4em;font-size:14px;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 .toast.show{opacity:1}
@@ -293,6 +314,7 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
   <div class="bar">
     <div class="seg vtabs" role="group" aria-label="画面の切り替え"><button data-view="day" aria-pressed="true">日別入力</button><button data-view="today" aria-pressed="false">当日実績</button><button data-view="pmon" aria-pressed="false">当月実績</button><button data-view="aday" aria-pressed="false">当日全店</button><button data-view="amon" aria-pressed="false">当月全店</button><button data-view="month" aria-pressed="false">月間</button><button data-view="an" aria-pressed="false">個人分析</button></div>
     <button class="btn hebtn" data-view="he" aria-pressed="false">📱 ハイエンド</button>
+    <button class="btn hebtn" data-view="act" aria-pressed="false">📝 行動管理</button>
     <span class="sp"></span>
     <span class="stat" id="stat">読み込み中…</span>
     <button class="btn donly" id="undo" disabled>↶<span class="ul"> 取り消し</span></button>
@@ -305,11 +327,11 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
     <div class="fld monly"><button class="btn" id="mprev" aria-label="前の月">‹</button><span class="mlab" id="mlabel"></span><button class="btn" id="mnext" aria-label="次の月">›</button><button class="btn" id="mthis">今月</button></div>
     <div class="seg monly mkonly" role="group" aria-label="表示するポイント"><button data-mk="cx" aria-pressed="true">CX</button><button data-mk="kos" aria-pressed="false">KOS</button></div>
     <div class="sum donly">店舗合計<span>件数<b id="sCnt">0</b></span><span>CX<b id="sCx">0</b></span><span>KOS<b id="sKos">0</b></span></div>
-    <div class="seg zoom donly" role="group" aria-label="表の表示倍率"><button id="zOut" aria-label="縮小（20%）">－</button><button class="zv" id="zVal" aria-label="倍率を100%に戻す">100%</button><button id="zIn" aria-label="拡大（20%）">＋</button></div>
+    <div class="seg zoom donly" role="group" aria-label="表の表示倍率"><button id="zOut" aria-label="縮小（10%）">－</button><button class="zv" id="zVal" aria-label="倍率を100%に戻す">100%</button><button id="zIn" aria-label="拡大（10%）">＋</button></div>
     <button class="btn donly" id="att">👥 出勤スタッフ</button>
-    <button class="btn donly" id="lockOn">🔒 締め</button>
-    <button class="btn donly" id="lockOff" disabled>🔓 締め解除</button>
-    <span class="lockst donly" id="lockSt" hidden>締め済み（編集できません）</span>
+    <button class="btn daonly" id="lockOn">🔒 締め</button>
+    <button class="btn daonly" id="lockOff" disabled>🔓 締め解除</button>
+    <span class="lockst daonly" id="lockSt" hidden>締め済み（編集できません）</span>
     <div class="goals donly" id="goals" aria-live="polite"></div>
   </div>
   <div class="wrap" id="wrap"><table id="tbl"></table></div>
@@ -318,6 +340,7 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
   <div class="wrap" id="xwrap" hidden></div>
   <div class="wrap" id="pwrap" hidden></div>
   <div class="wrap" id="hwrap" hidden></div>
+  <div class="wrap" id="cwrap" hidden><table id="atbl"></table></div>
   <div class="wrap mw" id="mwrap" hidden>
     <div class="mcap"><h2 id="mtitle"></h2><div class="mtot" id="mtot"></div><p class="hint" id="mnote">ポイントは、いま設定されているKOS・CXポイントで計算しています。日付の行と名前の列は固定され、表だけがスクロールします。日付をタップすると、その日の入力画面に移ります。</p></div>
     <div class="mscroll" id="mscroll"><table id="mtbl"></table></div>
@@ -327,11 +350,11 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
 <div class="ov" id="ovItem"><div class="dlg" role="dialog" aria-labelledby="itTitle">
   <h2 id="itTitle">項目の編集</h2>
   <div class="row"><label for="itName">項目名</label><textarea id="itName" placeholder="例：ｄカード（GO）"></textarea></div>
-  <div class="row"><label for="itGroup">カテゴリ</label><input type="text" id="itGroup" list="grpList" placeholder="例：カード"><datalist id="grpList"></datalist></div>
+  <div class="row"><label for="itGroupSel">カテゴリ</label><div style="display:grid;gap:8px"><select id="itGroupSel" style="width:100%"></select><input type="text" id="itGroup" placeholder="新しいカテゴリ名（例：イベント）" autocomplete="off" hidden></div></div>
   <div class="row"><label for="itNote">補足（黄色欄）</label><input type="text" id="itNote" placeholder="空欄でOK"></div>
   <div class="row"><label for="itKos">KOSポイント</label><input type="number" id="itKos" inputmode="decimal"></div>
   <div class="row"><label for="itCx">CXポイント</label><input type="number" id="itCx" inputmode="decimal"></div>
-  <div class="row"><label for="itXl">Excel出力</label><label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)"><input type="checkbox" id="itXl" style="width:24px;height:24px">Excelに出力する</label></div>
+  <div class="row"><label for="itXl">Excel出力</label><label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)"><input type="checkbox" id="itXl" style="width:24px;height:24px"><span>Excelに出力する<small style="display:block;font-size:12px;color:var(--mute);line-height:1.4">チェックを外すと○日独自項目追加分実績に記載されなくなります（当日全店・当月全店のシートにも出なくなります）</small></span></label></div>
   <div class="acts" id="itMove"><button class="btn" id="itL">← 左へ移動</button><button class="btn" id="itR">右へ移動 →</button><button class="btn" id="itSep">右に区切り線を追加</button><button class="btn" id="itDel" style="color:var(--pen)">この項目を削除</button></div>
   <div class="acts"><span class="sp"></span><button class="btn" data-close>キャンセル</button><button class="btn pri" id="itSave">保存</button></div>
 </div></div>
@@ -340,7 +363,8 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
   <h2 id="setTitle">設定</h2>
   <div class="tabs" role="tablist"><button role="tab" data-tab="tStaff" aria-selected="true">スタッフマスタ</button><button role="tab" data-tab="tStore" aria-selected="false">店舗マスタ</button><button role="tab" data-tab="tGoal" aria-selected="false">当日目標</button><button role="tab" data-tab="tMail" aria-selected="false">メール・その他</button></div>
   <div id="tStaff"><div class="list"><table><thead><tr><th>店舗名</th><th>スタッフ名</th><th style="width:7em">社員番号</th><th style="width:48px"></th></tr></thead><tbody id="staffBody"></tbody></table></div>
-    <div class="acts"><button class="btn" id="addStaff">＋ スタッフを追加</button></div></div>
+    <div class="acts"><button class="btn" id="addStaff">＋ スタッフを追加</button><button class="btn" id="impStaff">📥 Excelから読み込み</button><button class="btn" id="expStaff">📄 登録用シートを保存</button><input type="file" id="impFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></div>
+    <p class="hint">「スタッフマスタ登録シート」に店舗名・スタッフ名・社員番号を入力して読み込むと、まとめて登録できます。「登録用シートを保存」では、今のスタッフが入った状態のシートを保存できます。</p></div>
   <div id="tStore" hidden><div class="list"><table><thead><tr><th style="width:4em">No</th><th>店舗名</th><th style="width:48px"></th></tr></thead><tbody id="storeBody"></tbody></table></div>
     <div class="acts"><button class="btn" id="addStore">＋ 店舗を追加</button></div>
     <p class="hint">店舗名を変えると、スタッフマスタの店舗名もまとめて変わります。</p></div>
@@ -387,6 +411,19 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
   <div class="acts"><button class="btn" id="heDel" style="color:var(--pen)">この機種を削除</button><span class="sp"></span><button class="btn" data-close>キャンセル</button><button class="btn pri" id="heSave">保存</button></div>
 </div></div>
 
+<div class="ov" id="ovAct"><div class="dlg" role="dialog" aria-labelledby="acTitle">
+  <h2 id="acTitle">行動管理の項目</h2>
+  <div class="row"><label for="acName">項目名</label><input type="text" id="acName" placeholder="例：光の声かけ（空欄にすると未使用）" autocomplete="off"></div>
+  <p class="hint">項目名は全店共通です。空欄にすると、その列は使わない扱いになります（入力済みの件数は残ります）。</p>
+  <div class="acts"><span class="sp"></span><button class="btn" data-close>キャンセル</button><button class="btn pri" id="acSave">保存</button></div>
+</div></div>
+
+<div class="ov" id="ovImp"><div class="dlg" role="dialog" aria-labelledby="impTitle">
+  <h2 id="impTitle">スタッフマスタの読み込み</h2>
+  <div id="impBody"></div>
+  <div class="acts"><button class="btn" data-close>キャンセル</button><span class="sp"></span><button class="btn" id="impReplace">ファイルにある店舗を置き換え</button><button class="btn pri" id="impMerge">追加・更新する</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -421,7 +458,7 @@ let editIdx = -1;
 function normCfg(c){
   c = c ? clone(c) : {};
   const o = { stores: Array.isArray(c.stores) ? c.stores : [], staff: Array.isArray(c.staff) ? c.staff : [],
-           items: Array.isArray(c.items) ? c.items : [], email: c.email || '', next: c.next || 100, mig: c.mig || 0, direct: c.direct !== false, goals: c.goals && typeof c.goals === 'object' && !Array.isArray(c.goals) ? c.goals : {} };
+           items: Array.isArray(c.items) ? c.items : [], email: c.email || '', next: c.next || 100, mig: c.mig || 0, direct: c.direct !== false, goals: c.goals && typeof c.goals === 'object' && !Array.isArray(c.goals) ? c.goals : {}, acts: normActs(c.acts) };
   if (o.mig < 1) { o.items.forEach(it => { if (['アゲキュン', 'アマゾン新プラン同時'].includes((it.name || '').trim())) it.noxl = 1; }); o.mig = 1; }
   if (o.mig < 2) {
     const k = o.items.findIndex(it => (it.name || '').trim() === 'ドコモポイ活MAX');
@@ -451,6 +488,11 @@ function normCfg(c){
     o.mig = 7;
   }
   return o;
+}
+function normActs(a){
+  const D = ['ｄカード声かけ', 'お客様退店後テーブルチェック'];
+  const src = Array.isArray(a) ? a : [];
+  return Array.from({ length: Math.max(10, src.length) }, (_, i) => ({ id: 'a' + String(i + 1).padStart(2, '0'), name: src[i] ? String(src[i].name || '') : (Array.isArray(a) ? '' : (D[i] || '')) }));
 }
 function today(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function shiftDate(s, n){ const [y,m,d] = s.split('-').map(Number); const t = new Date(y, m-1, d+n); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
@@ -497,6 +539,7 @@ function loadDay(){
     if (saved && Array.isArray(saved)) saved.forEach((r, i) => { if (i < ROWS && r) rows[i] = { staff: r.staff || '', c: r.c || {} }; });
   }
   render();
+  loadAct();
   if (typeof view !== 'undefined' && view === 'aday') loadAll();
 }
 function saveRow(i){
@@ -592,7 +635,12 @@ function render(){
        its.map(it => it.sp ? '<td class="sep"></td>' : `<td data-tot="${esc(it.id)}"></td>`).join('') + '<td></td></tr></tfoot>';
   $('#tbl').innerHTML = h;
   stickTop();
+  if (typeof view !== 'undefined' && view === 'act') renderAct();
   paint();
+}
+function stickTopAct(){
+  let top = 0; const t = $('#atbl'); if (!t || !t.tHead) return;
+  for (const tr of t.tHead.rows) { for (const th of tr.cells) th.style.top = top + 'px'; top += tr.offsetHeight; }
 }
 function stickTop(){
   let top = 0;
@@ -609,7 +657,7 @@ function calc(){
 }
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString('ja-JP');
 function paint(){
-  for (const td of document.querySelectorAll('td.c')) {
+  for (const td of document.querySelectorAll('#tbl td.c')) {
     const v = rows[td.dataset.r].c[td.dataset.i] || 0;
     td.querySelector('b').textContent = v || '·';
     td.classList.toggle('on', v > 0);
@@ -632,7 +680,7 @@ function bump(r, id, d, rec = true){
   if (nv === cur) return;
   rows[r].c[id] = nv;
   if (rec) { undoStack.push({ r, id, d: nv - cur }); if (undoStack.length > 50) undoStack.shift(); updUndo(); }
-  const td = document.querySelector(`td.c[data-r="${r}"][data-i="${CSS.escape(id)}"]`);
+  const td = document.querySelector(`#tbl td.c[data-r="${r}"][data-i="${CSS.escape(id)}"]`);
   if (td) { td.querySelector('b').textContent = nv || '·'; td.classList.toggle('on', nv > 0); td.classList.remove('flash'); void td.offsetWidth; td.classList.add('flash'); }
   paintTotals();
   saveRow(r);
@@ -693,20 +741,23 @@ function openItem(idx){
   editIdx = idx;
   const it = idx >= 0 ? cfg.items[idx] : { name: '', group: (items().slice(-1)[0] || {}).group || '', note: '', kos: 0, cx: 0 };
   $('#itTitle').textContent = idx >= 0 ? '項目の編集' : '項目の追加（右端に追加）';
-  $('#itName').value = it.name || ''; $('#itGroup').value = it.group || ''; $('#itNote').value = it.note || '';
+  $('#itName').value = it.name || ''; $('#itNote').value = it.note || '';
   $('#itKos').value = it.kos ?? 0; $('#itCx').value = it.cx ?? 0; $('#itXl').checked = !it.noxl;
-  $('#grpList').innerHTML = [...new Set(items().map(i => i.group).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('');
+  const gs = [...new Set([...GKEYS, ...items().map(i => String(i.group || '').trim()).filter(Boolean)])];
+  $('#itGroupSel').innerHTML = gs.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('') + '<option value="">（カテゴリなし）</option><option value="__new">＋ 新しいカテゴリを入力…</option>';
+  $('#itGroupSel').value = String(it.group || '').trim(); $('#itGroup').value = ''; $('#itGroup').hidden = true;
   $('#itMove').hidden = idx < 0;
   open('#ovItem'); setTimeout(() => $('#itName').focus(), 50);
 }
 $('#itSave').onclick = () => {
-  const v = { name: $('#itName').value.trim(), group: $('#itGroup').value.trim(), note: $('#itNote').value.trim(), kos: num($('#itKos').value), cx: num($('#itCx').value), noxl: $('#itXl').checked ? 0 : 1 };
+  const v = { name: $('#itName').value.trim(), group: $('#itGroupSel').value === '__new' ? $('#itGroup').value.trim() : $('#itGroupSel').value, note: $('#itNote').value.trim(), kos: num($('#itKos').value), cx: num($('#itCx').value), noxl: $('#itXl').checked ? 0 : 1 };
   if (!v.name) { toast('項目名を入力してください'); return; }
   if (editIdx >= 0) Object.assign(cfg.items[editIdx], v);
   else { cfg.items.push(Object.assign({ id: 'i' + (cfg.next++) }, v)); }
   saveCfg(); render(); close($('#itSave'));
   if (editIdx < 0) { const w = $('#wrap'); w.scrollLeft = w.scrollWidth; toast('右端に項目を追加しました'); }
 };
+$('#itGroupSel').onchange = e => { const n = e.target.value === '__new'; $('#itGroup').hidden = !n; if (n) $('#itGroup').focus(); };
 function move(d){
   const j = editIdx + d; if (j < 0 || j >= cfg.items.length) return;
   [cfg.items[editIdx], cfg.items[j]] = [cfg.items[j], cfg.items[editIdx]]; editIdx = j; saveCfg(); render(); toast('移動しました');
@@ -756,6 +807,167 @@ $('#ovSet').addEventListener('click', e => {
 });
 $('#addStaff').onclick = () => { cfg.staff.push({ store: storeName(), name: '', no: '' }); saveCfg(); renderMasters(); const l = $('#staffBody').lastElementChild; l && l.querySelector('[data-sf=name]').focus(); };
 $('#addStore').onclick = () => { const id = Math.max(0, ...cfg.stores.map(s => +s.id || 0)) + 1; cfg.stores.push({ id, name: '新しい店舗' + id }); saveCfg(); renderStores(); renderMasters(); };
+
+/* ---------- スタッフマスタのExcel読み込み ---------- */
+// ライブラリを使わずに .xlsx（ZIP＋XML）を読む。圧縮の展開はブラウザ標準の DecompressionStream を使う。
+async function unzipEntries(buf){
+  const u = new Uint8Array(buf), v = new DataView(buf), out = {};
+  let e = -1; for (let i = u.length - 22; i >= Math.max(0, u.length - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), td = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + nl));
+    const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), raw = u.subarray(ds, ds + csize);
+    out[name] = { method, raw };
+    p += 46 + nl + xl + cl;
+  }
+  return async name => {
+    const f = out[name]; if (!f) return null;
+    if (f.method === 0) return td.decode(f.raw);
+    const st = new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return td.decode(await new Response(st).arrayBuffer());
+  };
+}
+function colIdx(ref){ const m = /^([A-Z]+)/.exec(ref || ''); if (!m) return 0; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(buf){
+  const get = await unzipEntries(buf), P = s => new DOMParser().parseFromString(s, 'application/xml');
+  // 本文の <t> と、書式付きの <r><t> だけを読む。ふりがな（<rPh>）は読まない
+  const tx = el => [...el.children].map(ch => ch.localName === 't' ? ch.textContent : ch.localName === 'r' ? [...ch.children].filter(t => t.localName === 't').map(t => t.textContent).join('') : '').join('');
+  const wb = P(await get('xl/workbook.xml') || ''), rels = P(await get('xl/_rels/workbook.xml.rels') || '');
+  const relMap = {}; [...rels.getElementsByTagName('Relationship')].forEach(r => relMap[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const ssx = await get('xl/sharedStrings.xml'), ss = ssx ? [...P(ssx).getElementsByTagName('si')].map(tx) : [];
+  const sheets = [];
+  for (const sh of wb.getElementsByTagName('sheet')) {
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let t = relMap[rid] || ''; t = t.replace(/^\/?xl\//, '').replace(/^\//, '');
+    const x = await get('xl/' + t); if (!x) continue;
+    const grid = [];
+    for (const row of P(x).getElementsByTagName('row')) {
+      const r = +row.getAttribute('r') - 1, cells = grid[r] = [];
+      for (const c of row.getElementsByTagName('c')) {
+        const ty = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0];
+        let val = ty === 'inlineStr' ? tx(c.getElementsByTagName('is')[0] || c) : vEl ? vEl.textContent : '';
+        if (ty === 's') val = ss[+val] ?? '';
+        cells[colIdx(c.getAttribute('r'))] = val;
+      }
+    }
+    sheets.push({ name: sh.getAttribute('name') || '', grid });
+  }
+  return sheets;
+}
+function readCsv(text){
+  const rows = [[]]; let cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { rows[rows.length - 1].push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; rows[rows.length - 1].push(cur); cur = ''; rows.push([]); }
+    else cur += ch;
+  }
+  rows[rows.length - 1].push(cur);
+  return [{ name: 'csv', grid: rows }];
+}
+const normTxt = s => String(s ?? '').replace(/^\uFEFF/, '').trim();
+function findStore(v){
+  const a = normTxt(v), b = a.normalize('NFKC').replace(/\s/g, ''), c = b.replace(/店$/, '');
+  return cfg.stores.find(s => s.name === a) || cfg.stores.find(s => { const n = s.name.normalize('NFKC').replace(/\s/g, ''); return n === b || n === c || n.replace(/店$/, '') === c; });
+}
+function parseStaffSheets(sheets){
+  const order = [...sheets].sort((x, y) => (/スタッフ/.test(y.name) ? 1 : 0) - (/スタッフ/.test(x.name) ? 1 : 0));
+  for (const sh of order) {
+    const g = sh.grid; let hr = -1, ci = {};
+    for (let r = 0; r < Math.min(g.length, 30); r++) {
+      const row = (g[r] || []).map(normTxt), n = row.findIndex(x => x === 'スタッフ名' || x === '氏名' || x === '名前');
+      if (n >= 0) { hr = r; ci = { name: n, store: row.findIndex(x => x === '店舗名' || x === '店舗'), no: row.findIndex(x => /社員番号|社員No|社員ＮＯ/i.test(x)) }; break; }
+    }
+    if (hr < 0) continue;
+    const list = [];
+    for (let r = hr + 1; r < g.length; r++) {
+      const row = g[r] || [];
+      if (row.some(x => /記入例/.test(normTxt(x)))) continue;
+      const name = normTxt(row[ci.name]); if (!name) continue;
+      let no = ci.no >= 0 ? normTxt(row[ci.no]) : '';
+      if (/^\d+\.0+$/.test(no)) no = no.replace(/\.0+$/, '');
+      list.push({ row: r + 1, storeRaw: ci.store >= 0 ? normTxt(row[ci.store]) : '', name, no });
+    }
+    return { sheet: sh.name, list, noStoreCol: ci.store < 0 };
+  }
+  return null;
+}
+let impRows = [];
+$('#impStaff').onclick = () => { $('#impFile').value = ''; $('#impFile').click(); };
+$('#impFile').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  let res = null;
+  try {
+    const buf = await f.arrayBuffer();
+    const sheets = /\.csv$/i.test(f.name) || f.type === 'text/csv' ? readCsv(new TextDecoder().decode(buf)) : await readXlsx(buf);
+    res = parseStaffSheets(sheets);
+  } catch(err) { toast('ファイルを読み込めませんでした（.xlsx形式で保存したファイルを選んでください）'); return; }
+  if (!res) { toast('「スタッフ名」の見出しが見つかりませんでした。登録用シートを使ってください'); return; }
+  const seen = new Map();
+  for (const x of res.list) {
+    const st = x.storeRaw ? findStore(x.storeRaw) : (res.noStoreCol ? cfg.stores.find(s => String(s.id) === String(storeId)) : null);
+    x.store = st ? st.name : '';
+    x.ok = !!st;
+    if (x.ok) seen.set(x.store + '\n' + x.name, x);
+  }
+  impRows = res.list.map(x => {
+    if (!x.ok) return { ...x, kind: 'ng' };
+    if (seen.get(x.store + '\n' + x.name) !== x) return { ...x, kind: 'dup' };
+    const ex = cfg.staff.find(s => s.store === x.store && s.name === x.name);
+    return { ...x, kind: !ex ? 'new' : (x.no && String(ex.no ?? '') !== x.no ? 'upd' : 'same') };
+  });
+  const cnt = k => impRows.filter(x => x.kind === k).length, okN = impRows.filter(x => x.kind !== 'ng' && x.kind !== 'dup').length;
+  const lab = { new: '<span class="new">新規</span>', upd: '社員番号を更新', same: '登録済み', ng: '<span class="ng">店舗名が不明（読み込みません）</span>', dup: '同じ行が後にあるため省略' };
+  $('#impBody').innerHTML = `<p class="hint" style="margin:0 0 10px">${esc(f.name)}（シート：${esc(res.sheet)}）</p>` +
+    `<div class="imps"><span>読み込み<b>${okN}</b>名</span><span>新規<b>${cnt('new')}</b></span><span>社員番号の更新<b>${cnt('upd')}</b></span><span>登録済み<b>${cnt('same')}</b></span>${cnt('ng') ? `<span style="color:var(--pen)">読み込めない行<b style="color:var(--pen)">${cnt('ng')}</b></span>` : ''}</div>` +
+    (impRows.length ? `<div class="impl"><table><thead><tr><th>行</th><th>店舗名</th><th>スタッフ名</th><th>社員番号</th><th>結果</th></tr></thead><tbody>${impRows.map(x => `<tr><td>${x.row}</td><td>${esc(x.store || x.storeRaw || '（空欄）')}</td><td>${esc(x.name)}</td><td>${esc(x.no)}</td><td>${lab[x.kind]}</td></tr>`).join('')}</tbody></table></div>` : '<p>読み込めるスタッフがいませんでした。</p>') +
+    `<p class="hint">「追加・更新する」は、今のスタッフマスタを残したまま、新しいスタッフを追加し、社員番号を更新します。「ファイルにある店舗を置き換え」は、ファイルに出てくる店舗のスタッフを、ファイルの内容だけに入れ替えます（他の店舗はそのまま）。</p>`;
+  $('#impMerge').disabled = $('#impReplace').disabled = !okN;
+  $('#impReplace').textContent = 'ファイルにある店舗を置き換え'; impArm = 0;
+  open('#ovImp');
+};
+let impArm = 0;
+function impValid(){ return impRows.filter(x => x.kind !== 'ng' && x.kind !== 'dup'); }
+$('#impMerge').onclick = () => {
+  const L = impValid(); let add = 0, upd = 0;
+  for (const x of L) {
+    const ex = cfg.staff.find(s => s.store === x.store && s.name === x.name);
+    if (!ex) { cfg.staff.push({ store: x.store, name: x.name, no: x.no }); add++; }
+    else if (x.no && String(ex.no ?? '') !== x.no) { ex.no = x.no; upd++; }
+  }
+  saveCfg(); renderMasters(); render(); close($('#impMerge'));
+  toast(`スタッフを${add}名追加、${upd}名の社員番号を更新しました`);
+};
+$('#impReplace').onclick = () => {
+  const L = impValid(), stores = [...new Set(L.map(x => x.store))];
+  if (Date.now() - impArm > 3000) { impArm = Date.now(); $('#impReplace').textContent = `もう一度押すと置き換え（${stores.join('・')}）`; return; }
+  impArm = 0;
+  cfg.staff = cfg.staff.filter(s => !stores.includes(s.store)).concat(L.map(x => ({ store: x.store, name: x.name, no: x.no })));
+  saveCfg(); renderMasters(); render(); close($('#impReplace'));
+  toast(`${stores.join('・')}のスタッフを${L.length}名に置き換えました`);
+};
+$('#expStaff').onclick = async () => {
+  const S = { box: 1, title: 6, name: 8, lab: 10 };
+  const sh = Sheet();
+  sh.put(1, 0, 'スタッフマスタ登録シート', S.title);
+  sh.put(2, 0, '店舗名・スタッフ名・社員番号を入力し、件数表アプリの「設定」→「スタッフマスタ」→「Excelから読み込み」で読み込んでください。スタッフ名が空欄の行と「記入例」の行は読み込まれません。', 0);
+  sh.put(3, 0, '※名字と名前の間は「半角で１スペース分」空けて入力をお願いします。（例：見本 太郎）', 0);
+  ['No', '店舗名', 'スタッフ名', '社員番号'].forEach((h, c) => sh.put(5, c, h, S.lab));
+  ['記入例', '北野白梅町', '見本 太郎', '12345'].forEach((h, c) => sh.put(6, c, h, S.box));
+  const list = cfg.staff.filter(s => s.name);
+  const N = Math.max(100, list.length + 20);
+  for (let i = 0; i < N; i++) {
+    const R = 7 + i, s = list[i] || {};
+    sh.put(R, 0, i + 1, S.box); sh.put(R, 1, s.store || '', S.box); sh.put(R, 2, s.name || '', S.name); sh.put(R, 3, s.no === '' || s.no == null ? '' : String(s.no), S.box);
+  }
+  const hts = { 1: 27 }; for (let r = 5; r < 7 + N; r++) hts[r] = 22;
+  const st = Sheet(); st.put(1, 0, '店舗名', S.lab); cfg.stores.forEach((x, i) => st.put(i + 2, 0, x.name, S.box));
+  const data = book2([{ name: 'スタッフマスタ登録', xml: sh.xml([[0, 0, 8], [1, 1, 22], [2, 2, 24], [3, 3, 14]], hts) }, { name: '店舗一覧', xml: st.xml([[0, 0, 22]], {}) }], [], []);
+  await deliver(data, 'スタッフマスタ登録シート.xlsx');
+};
 
 /* ---------- Excel (xlsx) writer ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -815,11 +1027,11 @@ function Sheet(){
     }
   };
 }
-function buildXlsx(){ const d = daySheets(); return book(['件数表', 'スタッフマスタ', '店舗マスタ'], [d.s1, d.s2, d.s3]); }
+function buildXlsx(){ const d = daySheets(); return book(['貼り付け用件数表', 'スタッフマスタ', '店舗マスタ'], [d.s1, d.s2, d.s3]); }
 function gx(g){ const i = GKEYS.indexOf(String(g || '').trim()); return i < 0 ? 4 : 20 + i; }
-function daySheets(){
+function daySheets(src = fixedItems()){
   const S = { def: 0, box: 1, pt: 2, vert: 3, grp: 4, note: 5, title: 6, big: 7, name: 8, sum: 9, lab: 10, sep: 11, cnt: 12, date: 13 };
-  const its = cfg.items.filter(i => !i.noxl).filter((i, n, a) => !(i.sp && a[n - 1] && a[n - 1].sp && a[n - 2] && a[n - 2].sp)), F = 3, last = F + its.length - 1, L = colL(last), k = calc();
+  const its = src.filter(i => !i.noxl).filter((i, n, a) => !(i.sp && a[n - 1] && a[n - 1].sp && a[n - 2] && a[n - 2].sp)), F = 3, last = F + its.length - 1, L = colL(last), k = calcRows(rows, src.filter(i => !i.sp));
   const sh = Sheet();
   // frame
   for (let r = 4; r <= 24; r++) for (let c = 0; c <= last; c++) sh.put(r, c, '', its[c - F] && its[c - F].sp ? S.sep : (r >= 8 && c >= F ? S.cnt : S.box));
@@ -860,11 +1072,11 @@ function daySheets(){
 }
 function paperSheet(){
   const [y, m, d] = date.split('-').map(Number);
-  return paperSheetGen({ topLabel: '店舗名：', topText: storeName(), m, d, nameLabel: 'スタッフ名', ptLabel: 'スタッフ別\nポイント', list: rows.map(r => ({ name: r.staff, c: r.c })), minRows: ROWS });
+  return paperSheetGen({ topLabel: '店舗名：', topText: storeName(), m, d, nameLabel: 'スタッフ名', ptLabel: 'スタッフ別\nポイント', list: rows.map(r => ({ name: r.staff, c: r.c })), minRows: ROWS, items: fixedItems() });
 }
 function paperSheetGen(o){
   const S = { box: 1, pt: 2, vert: 3, note: 5, title: 6, big: 7, name: 8, sum: 9, lab: 10, sep: 11, cnt: 12, yv: 19 };
-  const its = cfg.items, F = 5, last = F + its.length - 1, L = colL(last), k = calcRows(o.list), sh = Sheet(), N = Math.max(o.list.length, o.minRows), LR = 7 + N, TR = LR + 1;
+  const its = xlItems(o.items || cfg.items, o.noxl), F = 5, last = F + its.length - 1, L = colL(last), k = calcRows(o.list, its.filter(i => !i.sp)), sh = Sheet(), N = Math.max(o.list.length, o.minRows), LR = 7 + N, TR = LR + 1;
   for (let r = 4; r <= TR; r++) for (let c = 0; c <= last; c++) sh.put(r, c, '', its[c - F] && its[c - F].sp ? S.sep : (r >= 8 && c >= F ? S.cnt : S.box));
   sh.put(1, 1, o.topLabel, S.title); sh.merge('B1:C1'); sh.put(1, 4, o.topText, S.title); sh.merge('E1:N1');
   sh.put(2, 1, o.m, S.big); sh.put(2, 2, '月', S.big); if (o.d) { sh.put(2, 3, o.d, S.big); sh.merge('D2:G2'); sh.put(2, 7, '日', S.big); }
@@ -1092,7 +1304,9 @@ function setView(v){
   document.body.dataset.v = v;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   $('#wrap').hidden = v !== 'day'; $('#mwrap').hidden = v !== 'month'; $('#awrap').hidden = v !== 'an'; $('#twrap').hidden = v !== 'today'; $('#xwrap').hidden = v !== 'aday' && v !== 'amon'; $('#pwrap').hidden = v !== 'pmon'; $('#hwrap').hidden = v !== 'he';
+  $('#cwrap').hidden = v !== 'act';
   if (v === 'he') renderHe();
+  if (v === 'act') renderAct();
   if (v === 'an' && !aMkSet) { aMkSet = true; setMk('kos'); }
   if (v === 'aday') { loadAll(); }
   else if (v === 'day' || v === 'today') { if (v === 'day') stickTop(); else renderToday(); if (unsubMemo) { unsubMemo(); unsubMemo = null; memoKey = ''; } } else refresh();
@@ -1347,6 +1561,48 @@ function sheetName(n, used){
   while (used.has(x)) x = b.slice(0, 28) + '(' + (i++) + ')';
   used.add(x); return x;
 }
+/* ---------- Excel出力の固定レイアウト ----------
+   「貼り付け用件数表」「○日店舗実績」「当月個人実績」は、2026年12月時点の項目の並びで固定する。
+   アプリで項目を追加・並べ替え・改名しても、この3シートの列は変わらない。KOS・CXポイントだけは今の設定値を使う。 */
+const FIXED_ITEMS = clone(DEF.items);
+function fixedItems(){
+  return FIXED_ITEMS.map(f => {
+    if (f.sp) return { ...f };
+    const cur = cfg.items.find(i => i.id === f.id && !i.sp);
+    return { ...f, kos: cur ? cur.kos : f.kos, cx: cur ? cur.cx : f.cx };
+  });
+}
+// 「Excelに出力する」のチェックを外した項目を除く（区切り線が3本以上続かないようにする）
+function xlItems(list, drop){
+  if (!drop) return list;
+  return list.filter(i => !i.noxl).filter((i, n, a) => !(i.sp && a[n - 1] && a[n - 1].sp && a[n - 2] && a[n - 2].sp));
+}
+function customDaySheet(){
+  const [y, m, d] = date.split('-').map(Number);
+  return paperSheetGen({ topLabel: '店舗名：', topText: storeName(), m, d, sub: '独自項目追加分実績（アプリの現在の項目・並び）', nameLabel: 'スタッフ名', ptLabel: 'スタッフ別\nポイント', list: rows.map(r => ({ name: r.staff, c: r.c })), minRows: ROWS, items: cfg.items, noxl: true });
+}
+function actSheet(){
+  const S = { box: 1, title: 6, name: 8, sum: 9, lab: 10, cnt: 12 };
+  const its = actItems().filter(a => a.name), st = actStaff(), sh = Sheet(), F = 3;
+  const [y, m, d] = date.split('-').map(Number);
+  sh.put(1, 0, `店舗名：${storeName()}　${y}年${m}月${d}日　行動管理`, S.title);
+  sh.put(3, 0, 'No', S.lab); sh.put(3, 1, 'スタッフ名', S.lab); sh.put(3, 2, '合計', S.lab);
+  its.forEach((a, i) => sh.put(3, F + i, a.name, S.lab));
+  const L = colL(F + Math.max(its.length, 1) - 1), N = Math.max(st.length, 1), TR = 4 + N;
+  st.forEach((n, r) => {
+    const R = 4 + r, c = actC[n] || {};
+    sh.put(R, 0, r + 1, S.box); sh.put(R, 1, n, S.name);
+    sh.put(R, 2, its.reduce((t, a) => t + (c[a.id] || 0), 0), S.sum, its.length ? `SUM(${colL(F)}${R}:${L}${R})` : undefined);
+    its.forEach((a, i) => sh.put(R, F + i, c[a.id] || '', S.cnt));
+  });
+  if (!st.length) { sh.put(4, 0, '', S.box); sh.put(4, 1, '（出勤スタッフ未設定）', S.name); sh.put(4, 2, '', S.sum); its.forEach((a, i) => sh.put(4, F + i, '', S.cnt)); }
+  sh.put(TR, 0, '', S.sum); sh.put(TR, 1, '合計', S.sum);
+  sh.put(TR, 2, st.reduce((t, n) => t + its.reduce((u, a) => u + ((actC[n] || {})[a.id] || 0), 0), 0), S.sum, `SUM(C4:C${TR - 1})`);
+  its.forEach((a, i) => { const c = colL(F + i); sh.put(TR, F + i, st.reduce((t, n) => t + ((actC[n] || {})[a.id] || 0), 0), S.sum, `SUM(${c}4:${c}${TR - 1})`); });
+  const cols = [[0, 0, 5], [1, 1, 16], [2, 2, 8]]; if (its.length) cols.push([F, F + its.length - 1, 14]);
+  const hts = { 1: 27, 3: 48 }; for (let r = 4; r <= TR; r++) hts[r] = 24;
+  return sh.xml(cols, hts);
+}
 async function buildFull(){
   const ym = isDayV() ? date.slice(0, 7) : month;
   const cur = (!isDayV() && mdata && mdata.y + '-' + String(mdata.m).padStart(2, '0') === ym) ? mdata : await getMonth(ym, true);
@@ -1356,7 +1612,7 @@ async function buildFull(){
   const sheets = [], files = [], types = [];
   let dsh = null;
   const pMon = { name: '当月個人実績', xml: personalMonthSheet(cur) };
-  if (isDayV()) { dsh = daySheets(); sheets.push({ name: '件数表', xml: dsh.s1 }, { name: `${+date.slice(8)}日店舗実績`, xml: dsh.s4 }, pMon); }
+  if (isDayV()) { const dd = +date.slice(8); dsh = daySheets(); sheets.push({ name: '貼り付け用件数表', xml: dsh.s1 }, { name: `${dd}日店舗実績`, xml: dsh.s4 }, pMon, { name: `${dd}日独自項目追加分実績`, xml: customDaySheet() }, { name: `${dd}日行動管理`, xml: actSheet() }); }
   else sheets.push(pMon);
   const aDay = (view === 'aday' && allData && allData.kind === 'aday' && allData.ds === date) ? allData : await computeAll('aday', date, ym);
   const aMon = (view === 'amon' && allData && allData.kind === 'amon' && allData.ym === ym) ? allData : await computeAll('amon', date, ym, (d, t) => { if (d % 40 === 0) toast(`Excelを作成しています…（全店 ${d} / ${t}日分）`); });
@@ -1424,8 +1680,7 @@ function isDayV(){ return view === 'day' || view === 'today' || view === 'aday';
 const GFILL = Object.fromEntries(GKEYS.map((k, i) => ['' + k, '#' + GHEX[i]]));
 const YITEM = ['アゲキュン', 'アマゾン新プラン同時', 'PI紹介訴求', 'スマホ教室ポイ活講座'];
 const isY = n => YITEM.includes(String(n || '').replace(/[\s\u3000]/g, ''));
-function calcRows(list){
-  const its = items();
+function calcRows(list, its = items()){
   const res = list.map(r => { let cx = 0, kos = 0, n = 0; for (const it of its) { const v = (r.c || {})[it.id] || 0; n += v; cx += v * num(it.cx); kos += v * num(it.kos); } return { cx, kos, n }; });
   const col = {}; for (const it of its) col[it.id] = list.reduce((a, r) => a + ((r.c || {})[it.id] || 0), 0);
   return { res, col, cx: res.reduce((a, b) => a + b.cx, 0), kos: res.reduce((a, b) => a + b.kos, 0), n: res.reduce((a, b) => a + b.n, 0) };
@@ -1515,7 +1770,7 @@ async function loadAll(){
 }
 function personalMonthSheet(md){
   const { list, lastDay } = personalMonthList(md);
-  return paperSheetGen({ topLabel: '店舗名：', topText: storeName(), m: md.m, d: 0, sub: `当月個人実績（${md.m}月1日〜${lastDay || 1}日の累計）`, nameLabel: 'スタッフ名', ptLabel: 'スタッフ別\nポイント', list, minRows: ROWS });
+  return paperSheetGen({ topLabel: '店舗名：', topText: storeName(), m: md.m, d: 0, sub: `当月個人実績（${md.m}月1日〜${lastDay || 1}日の累計）`, nameLabel: 'スタッフ名', ptLabel: 'スタッフ別\nポイント', list, minRows: ROWS, items: fixedItems() });
 }
 function personalMonthList(md){
   const names = cfg.staff.filter(s => s.store === storeName()).map(s => s.name).filter(Boolean), list = [];
@@ -1545,7 +1800,7 @@ async function loadPmon(){
 }
 function allSheet(a){
   const [y, m, d] = (a.kind === 'aday' ? a.ds : a.ym + '-01').split('-').map(Number);
-  return paperSheetGen({ topLabel: '全店', topText: a.kind === 'aday' ? `${y}年${m}月${d}日　当日全店` : `${y}年${m}月　当月全店`, m, d: a.kind === 'aday' ? d : 0, nameLabel: '店舗名', ptLabel: '店舗別\nポイント', list: a.list, minRows: cfg.stores.length });
+  return paperSheetGen({ topLabel: '全店', topText: a.kind === 'aday' ? `${y}年${m}月${d}日　当日全店` : `${y}年${m}月　当月全店`, m, d: a.kind === 'aday' ? d : 0, nameLabel: '店舗名', ptLabel: '店舗別\nポイント', list: a.list, minRows: cfg.stores.length, noxl: true });
 }
 function renderAll(msg){
   const w = $('#xwrap'); if (!w || (view !== 'aday' && view !== 'amon')) return;
@@ -1606,6 +1861,100 @@ $('#attOk').onclick = () => {
   if (over.length) msg += `。行が足りず入れられませんでした：${over.join('、')}`;
   toast(msg);
 };
+
+/* ---------- 行動管理 ---------- */
+let actC = {}, unsubAct = null, actPending = false, actTimer = null, actWriting = false, actDirty = false, actEdit = -1;
+function actItems(){ return cfg.acts || []; }
+function actStaff(){ return rows.map(r => r.staff).filter((n, i, a) => n && a.indexOf(n) === i); }
+function loadAct(){
+  if (unsubAct) { unsubAct(); unsubAct = null; }
+  clearTimeout(actTimer); if (actPending) flushAct(actFlushId); actPending = false;
+  actC = {};
+  const id = dayId();
+  if (db) {
+    unsubAct = db.doc('acts/' + id).onSnapshot(s => {
+      if (id !== dayId() || actPending) return;
+      const d = s.exists ? (s.data() || {}) : {};
+      actC = d.c && typeof d.c === 'object' ? clone(d.c) : {};
+      if (view === 'act') renderAct();
+    }, () => {});
+  } else {
+    const v = ls.get('act:' + id); actC = v && typeof v === 'object' ? v : {};
+  }
+  if (typeof view !== 'undefined' && view === 'act') renderAct();
+}
+let actFlushId = '';
+function saveAct(){
+  const id = dayId();
+  if (!db) { ls.set('act:' + id, actC); return; }
+  actPending = true; actFlushId = id; setStat('保存中…');
+  clearTimeout(actTimer); actTimer = setTimeout(() => flushAct(id), 600);
+}
+async function flushAct(id){
+  if (actWriting) { actDirty = true; return; }
+  actWriting = true;
+  const c = {}; for (const n in actC) { const o = {}; for (const k in actC[n]) if (actC[n][k]) o[k] = actC[n][k]; if (Object.keys(o).length) c[n] = o; }
+  try { await db.doc('acts/' + id).set({ c, at: Date.now() }); setStat('保存済み', 'ok'); }
+  catch(e) { setStat('保存に失敗（再試行してください）', 'warn'); }
+  actWriting = false;
+  if (actDirty) { actDirty = false; flushAct(id); } else actPending = false;
+}
+function renderAct(){
+  const t = $('#atbl'); if (!t) return;
+  const st = actStaff(), its = actItems();
+  if (!st.length) { t.innerHTML = `<tbody><tr><td class="aempty" style="border:0"><b>${esc(storeName())}　${esc(date.replace(/-/g, '/'))}</b> の出勤スタッフがまだ設定されていません。<br>「日別入力」で出勤スタッフを設定すると、この画面に自動で表示されます。</td></tr></tbody>`; return; }
+  let h = `<thead><tr><th class="fx c0"></th><th class="fx c1"></th><th class="fx c2"></th><th colspan="${its.length}" class="grp">行動管理</th></tr>`;
+  h += `<tr><th class="fx c0 lab">No</th><th class="fx c1 lab">スタッフ名</th><th class="fx c2 lab">合計</th>` +
+       its.map((a, i) => `<th class="nm ${i % 2 ? 'tb' : 'ta'}"><button data-aedit="${i}"${a.name ? '' : ' class="blank"'}>${esc(a.name || '（未設定）')}</button></th>`).join('') + '</tr></thead><tbody>';
+  st.forEach((n, r) => {
+    const c = actC[n] || {};
+    const tot = its.reduce((s, a) => s + (a.name ? (c[a.id] || 0) : 0), 0);
+    h += `<tr><td class="fx c0">${r + 1}</td><td class="fx c1 anm">${esc(n)}</td><td class="fx c2" data-atot="${r}">${tot || ''}</td>` +
+         its.map(a => a.name ? `<td class="c${c[a.id] ? ' on' : ''}" data-ar="${r}" data-ai="${a.id}"><div class="cell"><button class="p" aria-label="1件増やす">＋</button><b class="num" tabindex="0" role="button" aria-label="件数を直接入力">${c[a.id] || '·'}</b><button class="m" tabindex="-1" aria-label="1件減らす">−</button></div></td>` : '<td class="c off"></td>').join('') + '</tr>';
+  });
+  const colTot = a => st.reduce((s, n) => s + ((actC[n] || {})[a.id] || 0), 0);
+  const all = its.reduce((s, a) => s + (a.name ? colTot(a) : 0), 0);
+  h += `</tbody><tfoot><tr><td class="fx c0"></td><td class="fx c1" style="text-align:left;padding-left:10px">合計</td><td class="fx c2">${all}</td>` + its.map(a => `<td>${a.name ? (colTot(a) || '') : ''}</td>`).join('') + '</tr></tfoot>';
+  t.innerHTML = h;
+  stickTopAct();
+}
+function actBump(r, aid, d, abs){
+  if (closed) { lockMsg(); return; }
+  const n = actStaff()[r]; if (!n) return;
+  const c = actC[n] = actC[n] || {};
+  const cur = c[aid] || 0, nv = Math.max(0, Math.min(999, abs != null ? abs : cur + d));
+  if (nv === cur) return;
+  c[aid] = nv; saveAct(); renderAct();
+  const td = document.querySelector(`#atbl td.c[data-ar="${r}"][data-ai="${aid}"]`);
+  if (td) { td.classList.remove('flash'); void td.offsetWidth; td.classList.add('flash'); }
+}
+function actEditCell(td){
+  if (closed || !directOn() || td.querySelector('input.ci')) return;
+  const r = +td.dataset.ar, aid = td.dataset.ai, b = td.querySelector('b.num'), n = actStaff()[r];
+  const inp = document.createElement('input');
+  inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.max = '999'; inp.className = 'ci'; inp.value = ((actC[n] || {})[aid]) || '';
+  b.style.display = 'none'; b.after(inp); inp.focus(); inp.select();
+  let done = false;
+  const fin = ok => { if (done) return; done = true; const v = Math.floor(num(inp.value)); inp.remove(); b.style.display = ''; if (ok) actBump(r, aid, 0, v); };
+  inp.addEventListener('blur', () => fin(true));
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } else if (e.key === 'Escape') fin(false); });
+}
+$('#cwrap').addEventListener('click', e => {
+  if (closed && e.target.closest('#atbl button, #atbl b.num')) { e.preventDefault(); lockMsg(); return; }
+  const nb = e.target.closest('#atbl b.num'); if (nb) { actEditCell(nb.closest('td.c')); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.aedit != null) { actEdit = +b.dataset.aedit; $('#acName').value = actItems()[actEdit]?.name || ''; open('#ovAct'); setTimeout(() => $('#acName').focus(), 50); return; }
+  const td = b.closest('td.c'); if (!td || td.dataset.ar == null) return;
+  actBump(+td.dataset.ar, td.dataset.ai, b.classList.contains('p') ? 1 : -1);
+});
+$('#cwrap').addEventListener('keydown', e => { if (e.target.matches && e.target.matches('#atbl b.num') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); actEditCell(e.target.closest('td.c')); } });
+$('#acSave').onclick = () => {
+  const a = actItems()[actEdit]; if (!a) return;
+  a.name = $('#acName').value.trim(); saveCfg(); renderAct(); close($('#acSave'));
+  toast(a.name ? `項目名を「${a.name}」にしました` : 'この列を未使用にしました');
+};
+$('#acName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#acSave').click(); } });
+addEventListener('resize', () => { if (view === 'act') stickTopAct(); });
 
 /* ---------- 締め（編集ロック） ---------- */
 function lockMsg(){ toast('締め済みのため編集できません。修正するときは「締め解除」を押してください'); }
@@ -1797,7 +2146,7 @@ function subHe(){
 }
 
 /* ---------- zoom (表の拡大・縮小) ---------- */
-const ZMIN = 60, ZMAX = 200, ZSTEP = 20;
+const ZMIN = 60, ZMAX = 120, ZSTEP = 10;
 let zoomPct = (() => { const v = ls.get('zoom'); return Number.isFinite(v) && v >= ZMIN && v <= ZMAX ? v : 100; })();
 function applyZoom(next){
   const w = $('#wrap'), old = zoomPct;
