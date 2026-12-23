@@ -286,6 +286,11 @@ body.locked #atbl .cell button{opacity:.25}
 .impl th,.impl td{position:static;border:0;border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:14px;background:transparent}
 .impl th{font-size:12px;color:var(--mute)}
 .impl .new{color:var(--ok);font-weight:700}.impl .ng{color:var(--pen);font-weight:700}
+#itemLock[aria-pressed=true]{background:var(--pen);color:#fff;border-color:var(--pen)}
+body:not(.itemEdit) #tbl #addItem{opacity:.35}
+body:not(.itemEdit) #tbl .nm button:hover,body:not(.itemEdit) #atbl .nm button:hover{background:transparent}
+body:not(.itemEdit) #tbl .pt input{color:var(--ink);cursor:default}
+body:not(.itemEdit) #atbl .nm button.blank::after{content:"項目・配点のロックを外すと入力できます"}
 .msteps{margin:0 0 14px;padding-left:1.4em;font-size:14px;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 .toast.show{opacity:1}
@@ -329,6 +334,7 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
     <div class="sum donly">店舗合計<span>件数<b id="sCnt">0</b></span><span>CX<b id="sCx">0</b></span><span>KOS<b id="sKos">0</b></span></div>
     <div class="seg zoom donly" role="group" aria-label="表の表示倍率"><button id="zOut" aria-label="縮小（10%）">－</button><button class="zv" id="zVal" aria-label="倍率を100%に戻す">100%</button><button id="zIn" aria-label="拡大（10%）">＋</button></div>
     <button class="btn donly" id="att">👥 出勤スタッフ</button>
+    <button class="btn daonly" id="itemLock" aria-pressed="false">🔒 項目・配点</button>
     <button class="btn daonly" id="lockOn">🔒 締め</button>
     <button class="btn daonly" id="lockOff" disabled>🔓 締め解除</button>
     <span class="lockst daonly" id="lockSt" hidden>締め済み（編集できません）</span>
@@ -452,7 +458,7 @@ let writing = {};
 let undoStack = [];
 let db = null, unsubRows = null, unsubCfg = null, cfgPending = false, cfgTimer = null, cfgWriting = false, cfgDirty = false;
 let dl = null;
-let closed = false, unsubLock = null, unlockArm = 0, lockArm = 0;
+let closed = false, unsubLock = null, unlockArm = 0, lockArm = 0, itemEdit = false, itemArm = 0;
 let editIdx = -1;
 
 function normCfg(c){
@@ -616,9 +622,9 @@ function render(){
   h += `<tr><th class="fx c0 lab">No</th><th class="fx c1 lab">スタッフ名</th><th class="fx c2 lab">CX<br>ポイント</th><th class="fx c3 lab">KOS<br>ポイント</th>` +
      its.map((it, idx) => it.sp ? `<th class="sep"><button class="sepdel" data-sepdel="${idx}" aria-label="区切り線を削除"></button></th>` : `<th class="nm ${tint[idx]}"><button data-edit="${idx}">${esc(it.name || '（名称未設定）')}${it.noxl ? '<small>Excel出力なし</small>' : ''}</button></th>`).join('') + '</tr>';
   h += `<tr><th class="fx c0"></th><th class="fx c1 lab" colspan="1">KOSポイント</th><th class="fx c2"></th><th class="fx c3"></th>` +
-     its.map((it, idx) => it.sp ? sepTh : `<th class="pt ${tint[idx]}"><input type="number" inputmode="decimal" data-pt="kos" data-idx="${idx}" value="${esc(it.kos ?? '')}" aria-label="KOSポイント"></th>`).join('') + '</tr>';
+     its.map((it, idx) => it.sp ? sepTh : `<th class="pt ${tint[idx]}"><input type="number" inputmode="decimal" data-pt="kos" data-idx="${idx}" value="${esc(it.kos ?? '')}" aria-label="KOSポイント"${itemEdit ? '' : ' readonly'}></th>`).join('') + '</tr>';
   h += `<tr><th class="fx c0"></th><th class="fx c1 lab">CXポイント</th><th class="fx c2"></th><th class="fx c3"></th>` +
-     its.map((it, idx) => it.sp ? sepTh : `<th class="pt ${tint[idx]}"><input type="number" inputmode="decimal" data-pt="cx" data-idx="${idx}" value="${esc(it.cx ?? '')}" aria-label="CXポイント"></th>`).join('') + '</tr>';
+     its.map((it, idx) => it.sp ? sepTh : `<th class="pt ${tint[idx]}"><input type="number" inputmode="decimal" data-pt="cx" data-idx="${idx}" value="${esc(it.cx ?? '')}" aria-label="CXポイント"${itemEdit ? '' : ' readonly'}></th>`).join('') + '</tr>';
   h += '</thead><tbody>';
   const mine = cfg.staff.filter(s => s.store === storeName());
   const others = cfg.staff.filter(s => s.store !== storeName());
@@ -720,6 +726,7 @@ $('#wrap').addEventListener('change', e => {
   const t = e.target;
   if (closed && (t.dataset.staff || t.dataset.pt)) { lockMsg(); render(); return; }
   if (t.dataset.staff) { const r = +t.dataset.staff; rows[r].staff = t.value; saveRow(r); }
+  if (t.dataset.pt && !itemEdit) { render(); return; }
   if (t.dataset.pt) { const it = cfg.items[+t.dataset.idx]; it[t.dataset.pt] = t.value === '' ? 0 : num(t.value); paintTotals(); saveCfg(); }
 });
 $('#wrap').addEventListener('keydown', e => { if (e.target.dataset.pt && e.key === 'Enter') e.target.blur(); });
@@ -1305,6 +1312,7 @@ function setView(v){
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   $('#wrap').hidden = v !== 'day'; $('#mwrap').hidden = v !== 'month'; $('#awrap').hidden = v !== 'an'; $('#twrap').hidden = v !== 'today'; $('#xwrap').hidden = v !== 'aday' && v !== 'amon'; $('#pwrap').hidden = v !== 'pmon'; $('#hwrap').hidden = v !== 'he';
   $('#cwrap').hidden = v !== 'act';
+  if (v !== 'day' && v !== 'act' && itemEdit) setItemEdit(false);
   if (v === 'he') renderHe();
   if (v === 'act') renderAct();
   if (v === 'an' && !aMkSet) { aMkSet = true; setMk('kos'); }
@@ -1955,6 +1963,23 @@ $('#acSave').onclick = () => {
 };
 $('#acName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#acSave').click(); } });
 addEventListener('resize', () => { if (view === 'act') stickTopAct(); });
+
+/* ---------- 項目・配点のロック（ふだんはロック。外すと項目と配点を編集できる） ---------- */
+function setItemEdit(v){
+  itemEdit = v; itemArm = 0;
+  document.body.classList.toggle('itemEdit', v);
+  const b = $('#itemLock'); b.setAttribute('aria-pressed', v); b.textContent = v ? '🔓 項目・配点 編集中' : '🔒 項目・配点';
+  render();
+}
+$('#itemLock').onclick = () => {
+  if (itemEdit) { setItemEdit(false); toast('項目・配点をロックしました'); return; }
+  if (Date.now() - itemArm > 3000) { itemArm = Date.now(); $('#itemLock').textContent = 'もう一度押すとロック解除'; setTimeout(() => { if (!itemEdit && Date.now() - itemArm >= 3000) $('#itemLock').textContent = '🔒 項目・配点'; }, 3100); return; }
+  setItemEdit(true); toast('項目・配点を編集できます。終わったら「🔓 項目・配点 編集中」を押してロックしてください');
+};
+const ITEM_SEL = '#tbl .nm button, #tbl #addItem, #tbl .sepdel, #tbl input[data-pt], #atbl .nm button';
+for (const w of ['#wrap', '#cwrap']) $(w).addEventListener('click', e => {
+  if (!itemEdit && !closed && e.target.closest(ITEM_SEL)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.target.matches('input')) e.target.blur(); toast('項目・配点はロック中です。上の「🔒 項目・配点」を2回押すと編集できます'); }
+}, true);
 
 /* ---------- 締め（編集ロック） ---------- */
 function lockMsg(){ toast('締め済みのため編集できません。修正するときは「締め解除」を押してください'); }
