@@ -291,6 +291,7 @@ body:not(.itemEdit) #tbl #addItem{opacity:.35}
 body:not(.itemEdit) #tbl .nm button:hover,body:not(.itemEdit) #atbl .nm button:hover{background:transparent}
 body:not(.itemEdit) #tbl .pt input{color:var(--ink);cursor:default}
 body:not(.itemEdit) #atbl .nm button.blank::after{content:"項目・配点のロックを外すと入力できます"}
+.seg button[hidden]{display:none}
 .msteps{margin:0 0 14px;padding-left:1.4em;font-size:14px;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 .toast.show{opacity:1}
@@ -317,7 +318,7 @@ body[data-v=he] .sfld,body[data-v=he] .monly,body[data-v=he] .xonly{display:none
 <body>
 <div class="app">
   <div class="bar">
-    <div class="seg vtabs" role="group" aria-label="画面の切り替え"><button data-view="day" aria-pressed="true">日別入力</button><button data-view="today" aria-pressed="false">当日実績</button><button data-view="pmon" aria-pressed="false">当月実績</button><button data-view="aday" aria-pressed="false">当日全店</button><button data-view="amon" aria-pressed="false">当月全店</button><button data-view="month" aria-pressed="false">月間</button><button data-view="an" aria-pressed="false">個人分析</button></div>
+    <div class="seg vtabs" role="group" aria-label="画面の切り替え"><button data-view="day" aria-pressed="true">日別入力</button><button data-view="today" aria-pressed="false">当日実績</button><button data-view="pmon" aria-pressed="false">当月実績</button><button data-view="aday" aria-pressed="false" hidden>当日全店</button><button data-view="amon" aria-pressed="false" hidden>当月全店</button><button data-view="month" aria-pressed="false">月間</button><button data-view="an" aria-pressed="false">個人分析</button></div>
     <button class="btn hebtn" data-view="he" aria-pressed="false">📱 ハイエンド</button>
     <button class="btn hebtn" data-view="act" aria-pressed="false">📝 行動管理</button>
     <span class="sp"></span>
